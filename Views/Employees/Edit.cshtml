@@ -1,0 +1,401 @@
+@model EmployeeApp.Models.EmployeeMaster
+
+@{
+    ViewData["Title"] = $"Edit Employee: {Model.EmpName ?? Model.EmpNo}";
+}
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2 class="panel-title">Edit Employee: @(Model.EmpName ?? Model.EmpNo)</h2>
+            <p class="text-muted m-0" style="font-size: 0.85rem;">Modify personal, contact, address or system credentials</p>
+        </div>
+        <a asp-action="Index" class="btn-glass btn-glass-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Database
+        </a>
+    </div>
+
+    <form asp-action="Edit" method="post" id="employeeForm">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <input type="hidden" asp-for="EmpId" />
+
+        <!-- Sleek Multi-section Tab Navigation -->
+        <nav class="form-tabs">
+            <button type="button" class="tab-btn active" data-tab="personal">1. Personal Info</button>
+            <button type="button" class="tab-btn" data-tab="contact">2. Contact & Address</button>
+            <button type="button" class="tab-btn" data-tab="employment">3. Employment & System</button>
+            <button type="button" class="tab-btn" data-tab="emergency">4. Emergency & Remarks</button>
+        </nav>
+
+        <!-- SECTION 1: PERSONAL INFO -->
+        <div id="personal" class="tab-content active">
+            <h5 class="text-primary mb-3"><i class="bi bi-person-fill"></i> Primary Profile details</h5>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label asp-for="EmpNo"></label>
+                    <input asp-for="EmpNo" class="form-control-glass" placeholder="e.g. EMP001" required />
+                    <span asp-validation-for="EmpNo" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EmpName"></label>
+                    <input asp-for="EmpName" class="form-control-glass" placeholder="e.g. John Doe" />
+                    <span asp-validation-for="EmpName" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Initial"></label>
+                    <input asp-for="Initial" class="form-control-glass" placeholder="e.g. Mr. / Dr." />
+                    <span asp-validation-for="Initial" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EmpNric"></label>
+                    <input asp-for="EmpNric" class="form-control-glass" placeholder="ID or NRIC number" />
+                    <span asp-validation-for="EmpNric" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Nationality"></label>
+                    <input asp-for="Nationality" class="form-control-glass" placeholder="e.g. Singaporean" />
+                    <span asp-validation-for="Nationality" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EmpRace"></label>
+                    <input asp-for="EmpRace" class="form-control-glass" placeholder="e.g. Chinese / Malay" />
+                    <span asp-validation-for="EmpRace" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EmpGender"></label>
+                    <select asp-for="EmpGender" class="form-control-glass">
+                        <option value="">-- Select Gender --</option>
+                        <option value="1">Male</option>
+                        <option value="2">Female</option>
+                        <option value="3">Other</option>
+                    </select>
+                    <span asp-validation-for="EmpGender" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EmpMarital"></label>
+                    <select asp-for="EmpMarital" class="form-control-glass">
+                        <option value="">-- Select Marital --</option>
+                        <option value="1">Single</option>
+                        <option value="2">Married</option>
+                        <option value="3">Divorced</option>
+                        <option value="4">Widowed</option>
+                    </select>
+                    <span asp-validation-for="EmpMarital" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EmpDob"></label>
+                    <input asp-for="EmpDob" type="date" class="form-control-glass" />
+                    <span asp-validation-for="EmpDob" class="text-danger fs-6"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: CONTACT & ADDRESS -->
+        <div id="contact" class="tab-content">
+            <h5 class="text-primary mb-3"><i class="bi bi-telephone-fill"></i> Contact & Residential Details</h5>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label asp-for="EmpHp"></label>
+                    <input asp-for="EmpHp" class="form-control-glass" placeholder="Mobile Number" />
+                    <span asp-validation-for="EmpHp" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EmpEmail"></label>
+                    <input asp-for="EmpEmail" type="email" class="form-control-glass" placeholder="email@company.com" />
+                    <span asp-validation-for="EmpEmail" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EmpBlk"></label>
+                    <input asp-for="EmpBlk" class="form-control-glass" placeholder="Block No." />
+                    <span asp-validation-for="EmpBlk" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EmpUnit"></label>
+                    <input asp-for="EmpUnit" class="form-control-glass" placeholder="Unit No. e.g. #02-14" />
+                    <span asp-validation-for="EmpUnit" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EmpAddr1"></label>
+                    <input asp-for="EmpAddr1" class="form-control-glass" placeholder="Street Address Line 1" />
+                    <span asp-validation-for="EmpAddr1" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EmpAddr2"></label>
+                    <input asp-for="EmpAddr2" class="form-control-glass" placeholder="Street Address Line 2" />
+                    <span asp-validation-for="EmpAddr2" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="CitId"></label>
+                    <input asp-for="CitId" class="form-control-glass" placeholder="City" />
+                    <span asp-validation-for="CitId" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EmpPostcd"></label>
+                    <input asp-for="EmpPostcd" class="form-control-glass" placeholder="Postal Code" />
+                    <span asp-validation-for="EmpPostcd" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EmpState"></label>
+                    <input asp-for="EmpState" class="form-control-glass" placeholder="State/Province" />
+                    <span asp-validation-for="EmpState" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EmpCountry"></label>
+                    <input asp-for="EmpCountry" class="form-control-glass" placeholder="Country" />
+                    <span asp-validation-for="EmpCountry" class="text-danger fs-6"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: EMPLOYMENT & SYSTEM -->
+        <div id="employment" class="tab-content">
+            <h5 class="text-primary mb-3"><i class="bi bi-briefcase-fill"></i> Enterprise setup & Permissions</h5>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label asp-for="DeptId"></label>
+                    <input asp-for="DeptId" type="number" class="form-control-glass" placeholder="Department ID" />
+                    <span asp-validation-for="DeptId" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EmpDesignation"></label>
+                    <input asp-for="EmpDesignation" class="form-control-glass" placeholder="e.g. Sales Manager" />
+                    <span asp-validation-for="EmpDesignation" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EmpGrade"></label>
+                    <input asp-for="EmpGrade" class="form-control-glass" placeholder="e.g. G5" />
+                    <span asp-validation-for="EmpGrade" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EmpType"></label>
+                    <select asp-for="EmpType" class="form-control-glass">
+                        <option value="">-- Select Type --</option>
+                        <option value="1">Full-time Regular</option>
+                        <option value="2">Part-time</option>
+                        <option value="3">Contract</option>
+                        <option value="4">Temporary</option>
+                    </select>
+                    <span asp-validation-for="EmpType" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="CoyName"></label>
+                    <input asp-for="CoyName" class="form-control-glass" placeholder="e.g. VSMS Holdings" />
+                    <span asp-validation-for="CoyName" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="AccessLevel"></label>
+                    <input asp-for="AccessLevel" type="number" min="0" max="100" class="form-control-glass" placeholder="Access Permission Level" />
+                    <span asp-validation-for="AccessLevel" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ReportTo"></label>
+                    <input asp-for="ReportTo" type="number" class="form-control-glass" placeholder="Manager Employee ID" />
+                    <span asp-validation-for="ReportTo" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="SecondReportTo"></label>
+                    <input asp-for="SecondReportTo" type="number" class="form-control-glass" placeholder="2nd Manager Employee ID" />
+                    <span asp-validation-for="SecondReportTo" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="HireDate"></label>
+                    <input asp-for="HireDate" type="date" class="form-control-glass" />
+                    <span asp-validation-for="HireDate" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="LastWorkDate"></label>
+                    <input asp-for="LastWorkDate" type="date" class="form-control-glass" />
+                    <span asp-validation-for="LastWorkDate" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ProbationEndDate"></label>
+                    <input asp-for="ProbationEndDate" type="date" class="form-control-glass" />
+                    <span asp-validation-for="ProbationEndDate" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="SalesLimit"></label>
+                    <input asp-for="SalesLimit" type="number" step="0.01" class="form-control-glass" placeholder="Max authorized sales limit" />
+                    <span asp-validation-for="SalesLimit" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="AppThresholdFrom"></label>
+                    <input asp-for="AppThresholdFrom" type="number" step="0.01" class="form-control-glass" placeholder="Approve threshold starts" />
+                    <span asp-validation-for="AppThresholdFrom" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="AppThresholdTo"></label>
+                    <input asp-for="AppThresholdTo" type="number" step="0.01" class="form-control-glass" placeholder="Approve threshold ends" />
+                    <span asp-validation-for="AppThresholdTo" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="PassTypeId"></label>
+                    <input asp-for="PassTypeId" type="number" class="form-control-glass" />
+                    <span asp-validation-for="PassTypeId" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="LabourCategId"></label>
+                    <input asp-for="LabourCategId" type="number" class="form-control-glass" />
+                    <span asp-validation-for="LabourCategId" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group justify-content-center">
+                    <label class="switch-container mt-4">
+                        <input type="hidden" name="IsActive" value="0" />
+                        <input type="checkbox" id="IsActive" name="IsActive" value="1" class="switch-input" @(Model.IsActive == 1 ? "checked=\"checked\"" : "") />
+                        <span class="switch-slider"></span>
+                        <span class="text-white fw-semibold">Profile is Active</span>
+                    </label>
+                </div>
+
+                <div class="form-group justify-content-center">
+                    <label class="switch-container mt-4">
+                        <input asp-for="IsSystemUser" type="checkbox" class="switch-input" />
+                        <span class="switch-slider"></span>
+                        <span class="text-white fw-semibold">Authorized System User</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 4: EMERGENCY & REMARKS -->
+        <div id="emergency" class="tab-content">
+            <h5 class="text-primary mb-3"><i class="bi bi-shield-fill-exclamation"></i> Backup Contacts & Remarks</h5>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label asp-for="EmergContact1"></label>
+                    <input asp-for="EmergContact1" class="form-control-glass" placeholder="Full name of contact 1" />
+                    <span asp-validation-for="EmergContact1" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EmergContact1Ph"></label>
+                    <input asp-for="EmergContact1Ph" class="form-control-glass" placeholder="Phone of contact 1" />
+                    <span asp-validation-for="EmergContact1Ph" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EmergContact2"></label>
+                    <input asp-for="EmergContact2" class="form-control-glass" placeholder="Full name of contact 2" />
+                    <span asp-validation-for="EmergContact2" class="text-danger fs-6"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EmergContact2Ph"></label>
+                    <input asp-for="EmergContact2Ph" class="form-control-glass" placeholder="Phone of contact 2" />
+                    <span asp-validation-for="EmergContact2Ph" class="text-danger fs-6"></span>
+                </div>
+            </div>
+
+            <div class="form-group mt-4">
+                <label asp-for="EmpRmk"></label>
+                <textarea asp-for="EmpRmk" rows="4" class="form-control-glass" placeholder="Enter special remarks, notes, qualifications..."></textarea>
+                <span asp-validation-for="EmpRmk" class="text-danger fs-6"></span>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <a asp-action="Index" class="btn-glass btn-glass-secondary">Cancel</a>
+            <button type="button" class="btn-glass btn-glass-secondary" id="prevBtn" style="display:none;">Previous</button>
+            <button type="button" class="btn-glass btn-glass-primary" id="nextBtn">Next Section</button>
+            <button type="submit" class="btn-glass btn-glass-primary" id="submitBtn" style="display:none;">
+                <i class="bi bi-cloud-arrow-up-fill"></i> Save Changes
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const tabs = document.querySelectorAll(".tab-btn");
+            const contents = document.querySelectorAll(".tab-content");
+            const prevBtn = document.getElementById("prevBtn");
+            const nextBtn = document.getElementById("nextBtn");
+            const submitBtn = document.getElementById("submitBtn");
+            
+            const tabOrder = ["personal", "contact", "employment", "emergency"];
+            let currentTabIndex = 0;
+
+            function switchTab(tabId) {
+                tabs.forEach(t => t.classList.remove("active"));
+                contents.forEach(c => c.classList.remove("active"));
+
+                const activeTab = document.querySelector(`[data-tab="${tabId}"]`);
+                const activeContent = document.getElementById(tabId);
+                
+                if (activeTab) activeTab.classList.add("active");
+                if (activeContent) activeContent.classList.add("active");
+
+                currentTabIndex = tabOrder.indexOf(tabId);
+
+                if (currentTabIndex === 0) {
+                    prevBtn.style.display = "none";
+                } else {
+                    prevBtn.style.display = "inline-flex";
+                }
+
+                if (currentTabIndex === tabOrder.length - 1) {
+                    nextBtn.style.display = "none";
+                    submitBtn.style.display = "inline-flex";
+                } else {
+                    nextBtn.style.display = "inline-flex";
+                    submitBtn.style.display = "none";
+                }
+            }
+
+            tabs.forEach(tab => {
+                tab.addEventListener("click", function () {
+                    switchTab(this.getAttribute("data-tab"));
+                });
+            });
+
+            nextBtn.addEventListener("click", function () {
+                if (currentTabIndex < tabOrder.length - 1) {
+                    switchTab(tabOrder[currentTabIndex + 1]);
+                }
+            });
+
+            prevBtn.addEventListener("click", function () {
+                if (currentTabIndex > 0) {
+                    switchTab(tabOrder[currentTabIndex - 1]);
+                }
+            });
+        });
+    </script>
+}

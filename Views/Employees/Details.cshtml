@@ -1,0 +1,314 @@
+@model EmployeeApp.Models.EmployeeMaster
+
+@{
+    ViewData["Title"] = $"Details: {Model.EmpName ?? Model.EmpNo}";
+    
+    // Get Initials for Avatar
+    string initials = "";
+    if (!string.IsNullOrEmpty(Model.EmpName))
+    {
+        var parts = Model.EmpName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length > 0)
+        {
+            initials += parts[0][0];
+            if (parts.Length > 1)
+            {
+                initials += parts[parts.Length - 1][0];
+            }
+        }
+    }
+    if (string.IsNullOrEmpty(initials) && !string.IsNullOrEmpty(Model.EmpNo))
+    {
+        initials = Model.EmpNo.Substring(0, Math.Min(2, Model.EmpNo.Length));
+    }
+    initials = initials.ToUpper();
+}
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2 class="panel-title">Employee Profile: @(Model.EmpName ?? Model.EmpNo)</h2>
+            <p class="text-muted m-0" style="font-size: 0.85rem;">Complete archive file metadata and system configurations</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Index" class="btn-glass btn-glass-secondary">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+            <a asp-action="Edit" asp-route-id="@Model.EmpId" class="btn-glass btn-glass-primary">
+                <i class="bi bi-pencil-square"></i> Edit Profile
+            </a>
+        </div>
+    </div>
+
+    <div class="details-container">
+        <!-- Sidebar Profile Card -->
+        <div class="panel" style="background: rgba(255, 255, 255, 0.01); border-color: var(--border-color); padding: 1.5rem; text-align: center; height: fit-content;">
+            <div class="avatar-section mb-3">
+                <div class="avatar-placeholder mx-auto">
+                    @initials
+                </div>
+                <h4 class="text-white mt-3 mb-1">@(Model.EmpName ?? "Unnamed Employee")</h4>
+                <p class="text-muted mb-2">@(Model.EmpDesignation ?? "Designation Not Setup")</p>
+                
+                @if (Model.IsActive == 1)
+                {
+                    <span class="badge-custom badge-active mx-auto">Active Employee</span>
+                }
+                else
+                {
+                    <span class="badge-custom badge-inactive mx-auto">Inactive Employee</span>
+                }
+            </div>
+
+            <div class="border-top border-secondary border-opacity-10 pt-3 text-start" style="font-size: 0.85rem;">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Employee No:</span>
+                    <span class="text-white fw-semibold">@Model.EmpNo</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Database ID:</span>
+                    <span class="text-white fw-semibold">@Model.EmpId</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Access Level:</span>
+                    <span class="text-white fw-semibold">@(Model.AccessLevel?.ToString() ?? "N/A")</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">System User:</span>
+                    <span class="text-white fw-semibold">@(Model.IsSystemUser ? "Yes" : "No")</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side Tabs -->
+        <div>
+            <!-- Sleek Tab Navigation -->
+            <nav class="form-tabs">
+                <button type="button" class="tab-btn active" data-tab="personal">Personal Info</button>
+                <button type="button" class="tab-btn" data-tab="contact">Contact & Address</button>
+                <button type="button" class="tab-btn" data-tab="employment">Employment & Corporate</button>
+                <button type="button" class="tab-btn" data-tab="emergency">Emergency & Remarks</button>
+            </nav>
+
+            <!-- SECTION 1: PERSONAL INFO -->
+            <div id="personal" class="tab-content active">
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <span class="detail-label">Employee Number</span>
+                        <span class="detail-value text-primary">@Model.EmpNo</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Full Name</span>
+                        <span class="detail-value">@(Model.EmpName ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Initial</span>
+                        <span class="detail-value">@(Model.Initial ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">NRIC/ID No</span>
+                        <span class="detail-value">@(Model.EmpNric ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Gender</span>
+                        <span class="detail-value">
+                            @(Model.EmpGender == 1 ? "Male" : Model.EmpGender == 2 ? "Female" : Model.EmpGender == 3 ? "Other" : "Not Specified")
+                        </span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Date of Birth</span>
+                        <span class="detail-value">@(Model.EmpDob?.ToString("yyyy-MM-dd") ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Nationality</span>
+                        <span class="detail-value">@(Model.Nationality ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Race</span>
+                        <span class="detail-value">@(Model.EmpRace ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Marital Status</span>
+                        <span class="detail-value">
+                            @(Model.EmpMarital == 1 ? "Single" : Model.EmpMarital == 2 ? "Married" : Model.EmpMarital == 3 ? "Divorced" : Model.EmpMarital == 4 ? "Widowed" : "Not Specified")
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: CONTACT & ADDRESS -->
+            <div id="contact" class="tab-content">
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <span class="detail-label">Mobile Number</span>
+                        <span class="detail-value text-accent">@(Model.EmpHp ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Email Address</span>
+                        <span class="detail-value">@(Model.EmpEmail ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Block</span>
+                        <span class="detail-value">@(Model.EmpBlk ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Unit</span>
+                        <span class="detail-value">@(Model.EmpUnit ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item" style="grid-column: span 2;">
+                        <span class="detail-label">Address Line 1</span>
+                        <span class="detail-value">@(Model.EmpAddr1 ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item" style="grid-column: span 2;">
+                        <span class="detail-label">Address Line 2</span>
+                        <span class="detail-value">@(Model.EmpAddr2 ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">City</span>
+                        <span class="detail-value">@(Model.CitId ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Postal Code</span>
+                        <span class="detail-value">@(Model.EmpPostcd ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">State</span>
+                        <span class="detail-value">@(Model.EmpState ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Country</span>
+                        <span class="detail-value">@(Model.EmpCountry ?? "N/A")</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: EMPLOYMENT & CORPORATE -->
+            <div id="employment" class="tab-content">
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <span class="detail-label">Department ID</span>
+                        <span class="detail-value">@(Model.DeptId?.ToString() ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Designation</span>
+                        <span class="detail-value">@(Model.EmpDesignation ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Grade</span>
+                        <span class="detail-value">@(Model.EmpGrade ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Company Name</span>
+                        <span class="detail-value">@(Model.CoyName ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Employment Type</span>
+                        <span class="detail-value">
+                            @(Model.EmpType == 1 ? "Full-time Regular" : Model.EmpType == 2 ? "Part-time" : Model.EmpType == 3 ? "Contract" : Model.EmpType == 4 ? "Temporary" : "N/A")
+                        </span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Reporting Manager ID</span>
+                        <span class="detail-value">@(Model.ReportTo?.ToString() ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Second Manager ID</span>
+                        <span class="detail-value">@(Model.SecondReportTo?.ToString() ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Hire Date</span>
+                        <span class="detail-value">@(Model.HireDate?.ToString("yyyy-MM-dd") ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Last Work Date</span>
+                        <span class="detail-value text-danger">@(Model.LastWorkDate?.ToString("yyyy-MM-dd") ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Probation End Date</span>
+                        <span class="detail-value">@(Model.ProbationEndDate?.ToString("yyyy-MM-dd") ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Sales Limit</span>
+                        <span class="detail-value">@(Model.SalesLimit.HasValue ? Model.SalesLimit.Value.ToString("C") : "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Approval Limit Range</span>
+                        <span class="detail-value">
+                            @(Model.AppThresholdFrom.HasValue ? Model.AppThresholdFrom.Value.ToString("N0") : "0") to 
+                            @(Model.AppThresholdTo.HasValue ? Model.AppThresholdTo.Value.ToString("N0") : "0")
+                        </span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Pass Type ID</span>
+                        <span class="detail-value">@(Model.PassTypeId?.ToString() ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Labour Category ID</span>
+                        <span class="detail-value">@(Model.LabourCategId?.ToString() ?? "N/A")</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 4: EMERGENCY & REMARKS -->
+            <div id="emergency" class="tab-content">
+                <div class="details-grid mb-4">
+                    <div class="detail-item">
+                        <span class="detail-label">Emergency Contact 1</span>
+                        <span class="detail-value text-warning">@(Model.EmergContact1 ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Phone 1</span>
+                        <span class="detail-value text-warning">@(Model.EmergContact1Ph ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Emergency Contact 2</span>
+                        <span class="detail-value text-warning">@(Model.EmergContact2 ?? "N/A")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Phone 2</span>
+                        <span class="detail-value text-warning">@(Model.EmergContact2Ph ?? "N/A")</span>
+                    </div>
+                </div>
+
+                <div class="panel" style="background: rgba(255, 255, 255, 0.02); border-color: var(--border-color); padding: 1.5rem;">
+                    <h6 class="text-primary"><i class="bi bi-chat-right-text-fill"></i> System Audit Trail & Notes</h6>
+                    <div style="font-size: 0.85rem; margin-top: 1rem;" class="text-secondary">
+                        <p><strong>Remarks:</strong> @(Model.EmpRmk ?? "No remarks registered for this profile.")</p>
+                        
+                        <div class="row mt-4 pt-3 border-top border-secondary border-opacity-10">
+                            <div class="col-sm-6">
+                                <div>Created Date: <span class="text-white">@Model.CreatedDate.ToString("yyyy-MM-dd HH:mm:ss")</span></div>
+                                <div>Created By User ID: <span class="text-white">@Model.CreatedUser</span></div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div>Last Modified: <span class="text-white">@Model.ModifiedDate.ToString("yyyy-MM-dd HH:mm:ss")</span></div>
+                                <div>Modified By User ID: <span class="text-white">@Model.ModifiedUser</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const tabs = document.querySelectorAll(".tab-btn");
+            const contents = document.querySelectorAll(".tab-content");
+
+            tabs.forEach(tab => {
+                tab.addEventListener("click", function () {
+                    const tabId = this.getAttribute("data-tab");
+
+                    tabs.forEach(t => t.classList.remove("active"));
+                    contents.forEach(c => c.classList.remove("active"));
+
+                    this.classList.add("active");
+                    document.getElementById(tabId).classList.add("active");
+                });
+            });
+        });
+    </script>
+}

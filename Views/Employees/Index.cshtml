@@ -1,0 +1,349 @@
+@model IEnumerable<EmployeeApp.Models.EmployeeMaster>
+
+@{
+    ViewData["Title"] = "Employee Setup";
+    
+    // Paging parameters
+    int currentPage = Convert.ToInt32(ViewData["PageNumber"] ?? 1);
+    int totalPages = Convert.ToInt32(ViewData["TotalPages"] ?? 1);
+    int totalItems = Convert.ToInt32(ViewData["TotalItems"] ?? 0);
+    int pageSize = Convert.ToInt32(ViewData["PageSize"] ?? 10);
+    
+    string currentSearch = ViewData["CurrentSearch"] as string ?? "";
+    int? currentDept = ViewData["CurrentDept"] as int?;
+    string currentDesignation = ViewData["CurrentDesignation"] as string ?? "";
+    string currentStatus = ViewData["CurrentStatus"] as string ?? "active";
+    string currentSort = ViewData["CurrentSort"] as string ?? "";
+}
+
+<!-- Toast Success alert -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="toast-success">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle-fill fs-5"></i>
+            <span>@TempData["SuccessMessage"]</span>
+        </div>
+        <button type="button" class="btn-close btn-close-white" onclick="this.parentElement.remove()" aria-label="Close"></button>
+    </div>
+}
+
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2 class="panel-title">Employee Master Database</h2>
+            <p class="text-muted m-0" style="font-size: 0.85rem;">View, search, and configure employee profile setup</p>
+        </div>
+        <a asp-action="Create" class="btn-glass btn-glass-primary">
+            <i class="bi bi-person-plus-fill"></i> Add New Employee
+        </a>
+    </div>
+
+    <!-- Multi-field Search Panel -->
+    <form asp-action="Index" method="get" class="search-bar">
+        <div class="search-group">
+            <label for="searchQuery">Search</label>
+            <input type="text" id="searchQuery" name="searchQuery" value="@currentSearch" 
+                   placeholder="Name, ID, Email, NRIC..." class="form-control-glass" />
+        </div>
+
+        <div class="search-group">
+            <label for="deptFilter">Department</label>
+            <select id="deptFilter" name="deptFilter" class="form-control-glass">
+                <option value="">-- All Departments --</option>
+                @if (ViewBag.Departments != null)
+                {
+                    foreach (var dept in ViewBag.Departments)
+                    {
+                        if (currentDept == dept)
+                        {
+                            <option value="@dept" selected="selected">Department @dept</option>
+                        }
+                        else
+                        {
+                            <option value="@dept">Department @dept</option>
+                        }
+                    }
+                }
+            </select>
+        </div>
+
+        <div class="search-group">
+            <label for="designationFilter">Designation</label>
+            <select id="designationFilter" name="designationFilter" class="form-control-glass">
+                <option value="">-- All Designations --</option>
+                @if (ViewBag.Designations != null)
+                {
+                    foreach (var des in ViewBag.Designations)
+                    {
+                        if (currentDesignation == des)
+                        {
+                            <option value="@des" selected="selected">@des</option>
+                        }
+                        else
+                        {
+                            <option value="@des">@des</option>
+                        }
+                    }
+                }
+            </select>
+        </div>
+
+        <div class="search-group">
+            <label for="statusFilter">Status</label>
+            <select id="statusFilter" name="statusFilter" class="form-control-glass">
+                @if (currentStatus == "active")
+                {
+                    <option value="active" selected="selected">Active Only</option>
+                    <option value="inactive">Inactive Only</option>
+                    <option value="all">Show All</option>
+                }
+                else if (currentStatus == "inactive")
+                {
+                    <option value="active">Active Only</option>
+                    <option value="inactive" selected="selected">Inactive Only</option>
+                    <option value="all">Show All</option>
+                }
+                else
+                {
+                    <option value="active">Active Only</option>
+                    <option value="inactive">Inactive Only</option>
+                    <option value="all" selected="selected">Show All</option>
+                }
+            </select>
+        </div>
+
+        <div class="d-flex gap-2 align-self-end w-100 w-md-auto mt-2 mt-md-0">
+            <button type="submit" class="btn-glass btn-glass-primary flex-grow-1 flex-md-grow-0">
+                <i class="bi bi-search"></i> Filter
+            </button>
+            <a asp-action="Index" class="btn-glass btn-glass-secondary text-center">
+                <i class="bi bi-arrow-counterclockwise"></i> Reset
+            </a>
+        </div>
+    </form>
+
+    <!-- Employees List Grid -->
+    <div class="table-responsive">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>
+                        <a asp-action="Index" 
+                           asp-route-sortOrder="@ViewData["NoSortParm"]" 
+                           asp-route-searchQuery="@currentSearch"
+                           asp-route-deptFilter="@currentDept"
+                           asp-route-designationFilter="@currentDesignation"
+                           asp-route-statusFilter="@currentStatus">
+                            Emp No <i class="bi @(currentSort == "no" ? "bi-sort-up" : currentSort == "no_desc" ? "bi-sort-down" : "bi-arrow-down-up text-muted")"></i>
+                        </a>
+                    </th>
+                    <th>
+                        <a asp-action="Index" 
+                           asp-route-sortOrder="@ViewData["NameSortParm"]" 
+                           asp-route-searchQuery="@currentSearch"
+                           asp-route-deptFilter="@currentDept"
+                           asp-route-designationFilter="@currentDesignation"
+                           asp-route-statusFilter="@currentStatus">
+                            Name <i class="bi @(string.IsNullOrEmpty(currentSort) ? "bi-sort-up" : currentSort == "name_desc" ? "bi-sort-down" : "bi-arrow-down-up text-muted")"></i>
+                        </a>
+                    </th>
+                    <th>Designation</th>
+                    <th>Department</th>
+                    <th>Mobile</th>
+                    <th>Email</th>
+                    <th>
+                        <a asp-action="Index" 
+                           asp-route-sortOrder="@ViewData["DateSortParm"]" 
+                           asp-route-searchQuery="@currentSearch"
+                           asp-route-deptFilter="@currentDept"
+                           asp-route-designationFilter="@currentDesignation"
+                           asp-route-statusFilter="@currentStatus">
+                            Hire Date <i class="bi @(currentSort == "date" ? "bi-sort-up" : currentSort == "date_desc" ? "bi-sort-down" : "bi-arrow-down-up text-muted")"></i>
+                        </a>
+                    </th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-5">
+                            <i class="bi bi-person-x fs-1 d-block mb-2 opacity-50"></i>
+                            No employees found matching the filters.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold text-white">@item.EmpNo</td>
+                            <td>
+                                <div>
+                                    <span class="fw-semibold text-white">@item.EmpName</span>
+                                    @if (item.IsSystemUser)
+                                    {
+                                        <span class="badge bg-primary bg-opacity-20 text-primary ms-1" style="font-size: 0.65rem;">System</span>
+                                    }
+                                </div>
+                                <small class="text-muted">ID: @item.EmpId</small>
+                            </td>
+                            <td>@(item.EmpDesignation ?? "N/A")</td>
+                            <td>
+                                @if (item.DeptId.HasValue)
+                                {
+                                    <span class="text-white bg-secondary bg-opacity-25 px-2 py-1 rounded" style="font-size: 0.8rem;">
+                                        Dept @item.DeptId
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">N/A</span>
+                                }
+                            </td>
+                            <td>@(item.EmpHp ?? "N/A")</td>
+                            <td style="max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                @(item.EmpEmail ?? "N/A")
+                            </td>
+                            <td>@(item.HireDate?.ToString("yyyy-MM-dd") ?? "N/A")</td>
+                            <td>
+                                @if (item.IsActive == 1)
+                                {
+                                    <span class="badge-custom badge-active">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-custom badge-inactive">Inactive</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a asp-action="Details" asp-route-id="@item.EmpId" class="btn btn-sm btn-outline-info" title="View Details">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.EmpId" class="btn btn-sm btn-outline-primary" title="Edit Profile">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    
+                                    <!-- Status Toggle Form -->
+                                    <form asp-action="ToggleStatus" asp-route-id="@item.EmpId" method="post" style="display:inline;">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm @(item.IsActive == 1 ? "btn-outline-warning" : "btn-outline-success")" 
+                                                title="@(item.IsActive == 1 ? "Deactivate" : "Activate")">
+                                            <i class="bi @(item.IsActive == 1 ? "bi-person-dash" : "bi-person-check")"></i>
+                                        </button>
+                                    </form>
+
+                                    <!-- Failsafe Delete Button -->
+                                    <button type="button" class="btn btn-sm btn-outline-danger" title="Permanently Delete"
+                                            data-bs-toggle="modal" data-bs-target="#deleteModal-@item.EmpId">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+
+                                    <!-- Delete Modal -->
+                                    <div class="modal fade" id="deleteModal-@item.EmpId" tabindex="-1" aria-hidden="true" style="text-align: left;">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content bg-dark border-secondary">
+                                                <div class="modal-header border-secondary">
+                                                    <h5 class="modal-title text-danger"><i class="bi bi-exclamation-triangle-fill"></i> Warning! Permanent Delete</h5>
+                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body text-white">
+                                                    <p>Are you sure you want to permanently delete employee <strong>@item.EmpName (@item.EmpNo)</strong>?</p>
+                                                    <p class="text-warning m-0"><small>Note: This action is irreversible and will hard-delete this row from the database.</small></p>
+                                                </div>
+                                                <div class="modal-footer border-secondary">
+                                                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                                                    <form asp-action="Delete" asp-route-id="@item.EmpId" method="post" style="display:inline;">
+                                                        @Html.AntiForgeryToken()
+                                                        <button type="submit" class="btn btn-danger btn-sm">Confirm Permanent Delete</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paging Navigation -->
+    @if (totalPages > 1)
+    {
+        <div class="pagination-container">
+            <div class="pagination-info">
+                Showing entries @(((currentPage - 1) * pageSize) + 1) to @Math.Min(currentPage * pageSize, totalItems) of @totalItems entries
+            </div>
+            <div class="pagination-nav">
+                <a asp-action="Index" 
+                   asp-route-pageNumber="1"
+                   asp-route-searchQuery="@currentSearch"
+                   asp-route-deptFilter="@currentDept"
+                   asp-route-designationFilter="@currentDesignation"
+                   asp-route-statusFilter="@currentStatus"
+                   asp-route-sortOrder="@currentSort"
+                   asp-route-pageSize="@pageSize"
+                   class="page-btn @(currentPage == 1 ? "disabled" : "")" title="First Page">
+                    <i class="bi bi-chevron-double-left"></i>
+                </a>
+                <a asp-action="Index" 
+                   asp-route-pageNumber="@(currentPage - 1)"
+                   asp-route-searchQuery="@currentSearch"
+                   asp-route-deptFilter="@currentDept"
+                   asp-route-designationFilter="@currentDesignation"
+                   asp-route-statusFilter="@currentStatus"
+                   asp-route-sortOrder="@currentSort"
+                   asp-route-pageSize="@pageSize"
+                   class="page-btn @(currentPage == 1 ? "disabled" : "")" title="Previous Page">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+                
+                @for (int i = Math.Max(1, currentPage - 2); i <= Math.Min(totalPages, currentPage + 2); i++)
+                {
+                    <a asp-action="Index" 
+                       asp-route-pageNumber="@i"
+                       asp-route-searchQuery="@currentSearch"
+                       asp-route-deptFilter="@currentDept"
+                       asp-route-designationFilter="@currentDesignation"
+                       asp-route-statusFilter="@currentStatus"
+                       asp-route-sortOrder="@currentSort"
+                       asp-route-pageSize="@pageSize"
+                       class="page-btn @(currentPage == i ? "active" : "")">
+                        @i
+                    </a>
+                }
+
+                <a asp-action="Index" 
+                   asp-route-pageNumber="@(currentPage + 1)"
+                   asp-route-searchQuery="@currentSearch"
+                   asp-route-deptFilter="@currentDept"
+                   asp-route-designationFilter="@currentDesignation"
+                   asp-route-statusFilter="@currentStatus"
+                   asp-route-sortOrder="@currentSort"
+                   asp-route-pageSize="@pageSize"
+                   class="page-btn @(currentPage == totalPages ? "disabled" : "")" title="Next Page">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+                <a asp-action="Index" 
+                   asp-route-pageNumber="@totalPages"
+                   asp-route-searchQuery="@currentSearch"
+                   asp-route-deptFilter="@currentDept"
+                   asp-route-designationFilter="@currentDesignation"
+                   asp-route-statusFilter="@currentStatus"
+                   asp-route-sortOrder="@currentSort"
+                   asp-route-pageSize="@pageSize"
+                   class="page-btn @(currentPage == totalPages ? "disabled" : "")" title="Last Page">
+                    <i class="bi bi-chevron-double-right"></i>
+                </a>
+            </div>
+        </div>
+    }
+</div>

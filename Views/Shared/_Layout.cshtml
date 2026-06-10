@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - VSMS Portal</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Employee.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand-section">
+                <div class="brand-icon">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </div>
+                <div class="brand-name">VSMS Portal</div>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")">
+                    <a asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Employees" ? "active" : "")">
+                    <a asp-controller="Employees" asp-action="Index">
+                        <i class="bi bi-people-fill"></i>
+                        <span>Employee Setup</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#">
+                        <i class="bi bi-building-fill-gear"></i>
+                        <span>Departments</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#">
+                        <i class="bi bi-person-badge-fill"></i>
+                        <span>Designations</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#">
+                        <i class="bi bi-sliders2"></i>
+                        <span>System Settings</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="mt-auto pt-3 border-top border-secondary border-opacity-10 d-flex align-items-center gap-3">
+                <div class="rounded-circle bg-primary bg-opacity-20 text-primary d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                    <i class="bi bi-person-fill-gear fs-5"></i>
+                </div>
+                <div>
+                    <div class="fw-semibold text-white fs-6">Administrator</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">System User #1</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <main class="main-content">
+            <!-- Dynamic Dashboard Stats -->
+            @if (ViewBag.TotalCount != null)
+            {
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <span class="stat-label">Total Employees</span>
+                            <span class="stat-value">@ViewBag.TotalCount</span>
+                        </div>
+                        <div class="stat-icon-box icon-blue">
+                            <i class="bi bi-people"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <span class="stat-label">Active Employees</span>
+                            <span class="stat-value">@ViewBag.ActiveCount</span>
+                        </div>
+                        <div class="stat-icon-box icon-green">
+                            <i class="bi bi-person-check"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <span class="stat-label">Inactive</span>
+                            <span class="stat-value">@ViewBag.InactiveCount</span>
+                        </div>
+                        <div class="stat-icon-box icon-purple">
+                            <i class="bi bi-person-x"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <span class="stat-label">Departments</span>
+                            <span class="stat-value">@ViewBag.DeptCount</span>
+                        </div>
+                        <div class="stat-icon-box icon-cyan">
+                            <i class="bi bi-building"></i>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @RenderBody()
+
+            <!-- Sleek Footer -->
+            <footer class="mt-auto pt-5 text-center text-muted" style="font-size: 0.8rem; border-top: 1px solid var(--border-color);">
+                <p class="m-0">&copy; @DateTime.Now.Year - VSMS ERP Portal. Connecting enterprise data with rich C# interface.</p>
+            </footer>
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
